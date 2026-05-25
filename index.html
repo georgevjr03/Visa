@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>George Kaimoottil · Analyst, Generative AI · Visa VCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #04060F;
+    --bg2:      #090D1A;
+    --bg3:      #0E1425;
+    --bg4:      #131929;
+    --border:   rgba(26,93,230,0.14);
+    --border2:  rgba(26,93,230,0.32);
+    --accent:   #1A5DE6;
+    --accent2:  #4D8BFF;
+    --accent3:  #7AABFF;
+    --gold:     #F5C518;
+    --green:    #3DD68C;
+    --coral:    #FF6B6B;
+    --visa:     #1A1F71;
+    --visa-gold:#F7B600;
+    --text:     #E8EEF8;
+    --muted:    #6B7A9A;
+    --dim:      #3D4A65;
+    --mono:     'Space Mono', monospace;
+    --sans:     'Outfit', sans-serif;
+    --display:  'Bebas Neue', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR */
+  #cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--visa-gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.1s; mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed; width: 30px; height: 30px;
+    border: 1px solid rgba(247,182,0,0.45); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transition: all 0.15s ease;
+  }
+
+  /* CANVAS */
+  #grid-canvas {
+    position: fixed; top:0; left:0;
+    width:100%; height:100%; z-index:0; opacity:0.3;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.1rem 3rem;
+    background: rgba(4,6,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-left { display: flex; align-items: center; gap: 1.5rem; }
+  .nav-logo {
+    font-family: var(--mono); font-size: 12px;
+    color: var(--accent2); letter-spacing: 0.08em;
+  }
+  .nav-logo span { color: var(--dim); }
+  .nav-target {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--visa-gold);
+    padding: 4px 10px;
+    border: 1px solid rgba(247,182,0,0.3);
+    background: rgba(247,182,0,0.06);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent2); }
+  .nav-status { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--green); }
+  .pulse { width: 6px; height: 6px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
+
+  section { position: relative; z-index: 1; }
+
+  /* ── HERO ── */
+  #hero { min-height: 100vh; display: flex; align-items: center; padding: 0 3rem; padding-top: 80px; }
+  .hero-inner {
+    max-width: 1240px; margin: 0 auto; width: 100%;
+    display: grid; grid-template-columns: 1fr 420px; gap: 5rem; align-items: center;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--visa-gold);
+    border: 1px solid rgba(247,182,0,0.3);
+    padding: 6px 14px; margin-bottom: 1.8rem;
+    background: rgba(247,182,0,0.05);
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-badge::before { content:''; width:18px; height:1px; background:var(--visa-gold); }
+  h1.hero-name {
+    font-family: var(--display); font-size: clamp(68px, 7.5vw, 118px);
+    line-height: 0.88; letter-spacing: 0.02em; color: var(--text);
+    margin-bottom: 0.3rem;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1.hero-name .first { color: var(--accent2); }
+  .hero-role {
+    font-family: var(--display); font-size: clamp(20px, 2.2vw, 30px);
+    letter-spacing: 0.14em; color: var(--muted); margin-bottom: 1.8rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .hero-desc {
+    font-size: 15px; line-height: 1.85; color: var(--muted);
+    max-width: 440px; margin-bottom: 2.4rem;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-desc strong { color: var(--accent3); font-weight: 500; }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; animation: fadeUp 0.8s 0.4s ease both; }
+
+  .btn-primary {
+    padding: 13px 30px;
+    background: var(--visa-gold); color: #0A0A0A;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: none;
+    transition: all 0.2s;
+    clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  }
+  .btn-primary:hover { background: #FFD03A; transform: translateY(-2px); }
+  .btn-ghost {
+    padding: 13px 30px; background: transparent; color: var(--accent2);
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; cursor: none;
+    border: 1px solid rgba(26,93,230,0.4); transition: all 0.2s;
+    clip-path: polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+  }
+  .btn-ghost:hover { border-color: var(--accent2); background: rgba(26,93,230,0.07); }
+
+  /* HERO PANEL */
+  .hero-panel {
+    background: var(--bg2); border: 1px solid var(--border);
+    padding: 2rem; position: relative; overflow: hidden;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-panel::before {
+    content: ''; position: absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--visa-gold), var(--accent2), transparent);
+  }
+  .panel-label {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 1.4rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .panel-label .live { color: var(--green); }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--border); margin-bottom: 1.4rem; }
+  .stat-cell { background: var(--bg2); padding: 1.2rem; }
+  .stat-num { font-family: var(--display); font-size: 44px; line-height: 1; margin-bottom: 4px; }
+  .stat-num.blue { color: var(--accent2); }
+  .stat-num.gold { color: var(--visa-gold); }
+  .stat-num.green { color: var(--green); }
+  .stat-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .badge-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .badge { font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; padding: 5px 10px; }
+  .badge.blue { border: 1px solid var(--border2); color: var(--accent2); background: rgba(26,93,230,0.07); }
+  .badge.gold { border: 1px solid rgba(247,182,0,0.3); color: var(--visa-gold); background: rgba(247,182,0,0.06); }
+  .badge.green { border: 1px solid rgba(61,214,140,0.3); color: var(--green); background: rgba(61,214,140,0.06); }
+
+  @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:none; } }
+
+  /* SEC HEADER */
+  .sec-header {
+    max-width: 1240px; margin: 0 auto 3rem;
+    display: flex; align-items: baseline; gap: 1.5rem;
+  }
+  .sec-num { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.1em; }
+  .sec-title { font-family: var(--display); font-size: clamp(38px, 4vw, 58px); letter-spacing: 0.04em; color: var(--text); }
+  .sec-title .accent { color: var(--accent2); }
+  .sec-title .gold { color: var(--visa-gold); }
+  .sec-line { flex:1; height:1px; background: var(--border); margin-left: 1rem; }
+
+  /* ── VISA PITCH SECTION ── */
+  #visa-pitch { padding: 7rem 3rem; background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .pitch-grid {
+    max-width: 1240px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+  }
+  .pitch-statement {
+    font-size: 15px; line-height: 1.9; color: var(--muted); margin-bottom: 1.5rem;
+  }
+  .pitch-statement strong { color: var(--text); font-weight: 500; }
+  .pitch-statement em { color: var(--visa-gold); font-style: normal; font-weight: 500; }
+  .req-table { width: 100%; border-collapse: collapse; }
+  .req-table tr { border-bottom: 1px solid var(--border); transition: background 0.2s; }
+  .req-table tr:hover { background: rgba(26,93,230,0.04); }
+  .req-table td { padding: 12px 0; vertical-align: top; font-size: 13px; line-height: 1.65; }
+  .req-label { font-family: var(--mono); font-size: 10px; color: var(--accent2); letter-spacing: 0.06em; padding-right: 1.5rem; white-space: nowrap; }
+  .req-val { color: var(--muted); }
+  .req-val strong { color: var(--text); font-weight: 500; }
+  .check { color: var(--green); margin-right: 6px; }
+
+  /* ── EXPERIENCE ── */
+  #experience { padding: 7rem 3rem; }
+  .exp-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 260px 1fr; gap: 0; }
+  .exp-timeline { border-right: 1px solid var(--border); padding-right: 2rem; }
+  .exp-item-nav {
+    padding: 1rem 0; cursor: none;
+    border-right: 2px solid transparent; margin-right: -1px; transition: all 0.2s;
+  }
+  .exp-item-nav.active { border-right-color: var(--visa-gold); }
+  .exp-co { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--muted); transition: color 0.2s; margin-bottom: 3px; }
+  .exp-item-nav.active .exp-co, .exp-item-nav:hover .exp-co { color: var(--accent2); }
+  .exp-dates { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.06em; }
+  .exp-panels { padding-left: 3rem; }
+  .exp-panel { display: none; animation: fadeIn 0.3s ease; }
+  .exp-panel.active { display: block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+  .exp-role { font-family: var(--display); font-size: 34px; letter-spacing: 0.04em; color: var(--text); margin-bottom: 4px; }
+  .exp-meta { font-family: var(--mono); font-size: 11px; color: var(--accent2); letter-spacing: 0.06em; margin-bottom: 1.5rem; }
+  .exp-bullets { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .exp-bullets li { padding-left: 1.5rem; position: relative; font-size: 14px; line-height: 1.78; color: var(--muted); }
+  .exp-bullets li::before { content: '▸'; position: absolute; left: 0; color: var(--visa-gold); font-size: 11px; top: 3px; }
+  .exp-bullets li strong { color: var(--text); font-weight: 500; }
+  .exp-tag-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 1.5rem; }
+  .exp-tag { font-family: var(--mono); font-size: 10px; padding: 4px 10px; background: rgba(26,93,230,0.06); border: 1px solid var(--border); color: var(--accent2); letter-spacing: 0.05em; }
+  .mit-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 4px 10px;
+    border: 1px solid rgba(247,182,0,0.3); color: var(--visa-gold);
+    background: rgba(247,182,0,0.05); margin-bottom: 1rem;
+  }
+
+  /* ── SKILLS ── */
+  #skills { padding: 7rem 3rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .skills-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px,1fr)); gap: 1px; background: var(--border); }
+  .skill-block {
+    background: var(--bg); padding: 2rem; position: relative;
+    overflow: hidden; transition: background 0.2s;
+  }
+  .skill-block:hover { background: var(--bg2); }
+  .skill-cat {
+    font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--accent2); margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .skill-cat::before { content:''; width:14px; height:1px; background: var(--accent2); }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .skill-tag { font-size: 12px; font-family: var(--sans); padding: 4px 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); color: var(--text); }
+  .skill-tag.highlight { border-color: var(--border2); color: var(--accent2); background: rgba(26,93,230,0.07); }
+
+  /* ── PROJECTS ── */
+  #projects { padding: 7rem 3rem; background: var(--bg2); }
+  .projects-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); }
+  .proj-card { background: var(--bg2); padding: 2rem; position: relative; overflow: hidden; transition: background 0.25s; cursor: none; }
+  .proj-card:hover { background: var(--bg3); }
+  .proj-card:hover .proj-arrow { transform: translate(4px,-4px); }
+  .proj-num { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.1em; margin-bottom: 1rem; }
+  .proj-name { font-family: var(--display); font-size: 24px; letter-spacing: 0.04em; color: var(--text); margin-bottom: 0.75rem; line-height: 1.1; }
+  .proj-desc { font-size: 13px; line-height: 1.72; color: var(--muted); margin-bottom: 1.5rem; }
+  .proj-footer { display: flex; align-items: center; justify-content: space-between; }
+  .proj-tech { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.05em; }
+  .proj-arrow { font-size: 18px; color: var(--accent2); transition: transform 0.2s; }
+  .proj-glow { position: absolute; top:0; right:0; width:100px; height:100px; border-radius:50%; pointer-events:none; opacity:0; transition: opacity 0.3s; }
+  .proj-card:hover .proj-glow { opacity:1; }
+  .proj-visa-tag {
+    display: inline-block; font-family: var(--mono); font-size: 9px;
+    padding: 3px 8px; margin-bottom: 8px;
+    background: rgba(247,182,0,0.08); border: 1px solid rgba(247,182,0,0.25);
+    color: var(--visa-gold); letter-spacing: 0.08em;
+  }
+
+  /* ── PROGRAMMES ── */
+  #achievements { padding: 7rem 3rem; }
+  .ach-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px,1fr)); gap: 1.5rem; }
+  .ach-card { border: 1px solid var(--border); padding: 1.5rem; position: relative; transition: border-color 0.2s, transform 0.2s; }
+  .ach-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+  .ach-card::before { content:''; position:absolute; top:0; left:0; width:3px; height:100%; background: var(--accent2); }
+  .ach-card.gold::before { background: var(--visa-gold); }
+  .ach-card.green::before { background: var(--green); }
+  .ach-org { font-family: var(--mono); font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent2); margin-bottom: 8px; }
+  .ach-card.gold .ach-org { color: var(--visa-gold); }
+  .ach-card.green .ach-org { color: var(--green); }
+  .ach-name { font-family: var(--sans); font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 7px; line-height: 1.4; }
+  .ach-desc { font-size: 12px; color: var(--muted); line-height: 1.65; }
+  .cert-strip { max-width: 1240px; margin: 3rem auto 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .cert-pill { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; padding: 7px 14px; border: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .cert-dot { width:5px; height:5px; border-radius:50%; background: var(--green); }
+
+  /* ── WHY VISA ── */
+  #why-visa { padding: 7rem 3rem; background: var(--bg2); border-top: 1px solid var(--border); }
+  .why-grid { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--border); }
+  .why-card {
+    background: var(--bg2); padding: 2rem; position: relative;
+    overflow: hidden; transition: background 0.2s;
+  }
+  .why-card:hover { background: var(--bg3); }
+  .why-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--border); transition: background 0.2s; }
+  .why-card:hover::before { background: var(--visa-gold); }
+  .why-num { font-family: var(--mono); font-size: 10px; color: var(--dim); letter-spacing: 0.1em; margin-bottom: 1rem; }
+  .why-title { font-family: var(--display); font-size: 22px; letter-spacing: 0.04em; color: var(--text); margin-bottom: 0.9rem; line-height: 1.15; }
+  .why-body { font-size: 13px; line-height: 1.75; color: var(--muted); }
+  .why-body strong { color: var(--text); font-weight: 500; }
+
+  /* ── CONTACT ── */
+  #contact { padding: 8rem 3rem; text-align: center; position: relative; }
+  .contact-big {
+    font-family: var(--display); font-size: clamp(52px, 8vw, 116px);
+    letter-spacing: 0.04em; color: var(--bg3);
+    -webkit-text-stroke: 1px rgba(247,182,0,0.2);
+    margin-bottom: 3rem; line-height: 1;
+  }
+  .contact-info { display: flex; justify-content: center; gap: 3.5rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .contact-item { text-align: left; }
+  .contact-label { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim); margin-bottom: 4px; }
+  .contact-val { font-family: var(--mono); font-size: 14px; color: var(--accent2); }
+
+  /* TICKER */
+  #ticker {
+    position: fixed; bottom:0; left:0; right:0; z-index:100;
+    background: rgba(4,6,15,0.92); border-top: 1px solid var(--border);
+    padding: 6px 0; overflow: hidden; height: 30px;
+  }
+  .ticker-inner {
+    display: flex; gap: 4rem;
+    animation: ticker 35s linear infinite;
+    width: max-content; font-family: var(--mono); font-size: 10px;
+    color: var(--dim); letter-spacing: 0.06em; white-space: nowrap;
+  }
+  .ticker-item { display: flex; align-items: center; gap: 10px; }
+  .t-green { color: var(--green); }
+  .t-accent { color: var(--accent2); }
+  .t-gold { color: var(--visa-gold); }
+  @keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--visa-gold); }
+
+  /* RESPONSIVE */
+  @media (max-width: 960px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-inner { grid-template-columns: 1fr; }
+    .hero-panel { display: none; }
+    #hero, #visa-pitch, #experience, #skills, #projects, #achievements, #why-visa, #contact { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .exp-grid { grid-template-columns: 1fr; }
+    .exp-timeline { border-right: none; border-bottom: 1px solid var(--border); padding: 0 0 1rem; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: 8px; }
+    .exp-item-nav { border-right: none; border-bottom: 2px solid transparent; padding: 6px 12px; background: var(--bg2); }
+    .exp-item-nav.active { border-bottom-color: var(--visa-gold); }
+    .exp-panels { padding-left: 0; }
+    .projects-grid { grid-template-columns: 1fr; }
+    .pitch-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<canvas id="grid-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-left">
+    <div class="nav-logo">GK<span>/</span>application</div>
+    <div class="nav-target">▸ Visa VCA · Analyst GenAI</div>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#visa-pitch">Why Visa</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Stack</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#achievements">Programmes</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-status"><div class="pulse"></div>Available · Dubai UAE</div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">Applying For · Analyst, Generative AI · Visa VCA · Dubai</div>
+      <h1 class="hero-name"><span class="first">George</span><br>Kaimoottil</h1>
+      <div class="hero-role">GenAI Builder &amp;<br>Applied AI Engineer</div>
+      <p class="hero-desc">
+        2+ years building <strong>LLM agents, RAG pipelines, and AI-powered tools</strong> in production — at a <strong>MIT-founded US startup</strong> and UAE/KSA government clients. Not a power user. A builder. Based in Dubai, immediately available.
+      </p>
+      <div class="hero-cta">
+        <a href="#visa-pitch" class="btn-primary">Why I Fit This Role</a>
+        <a href="#contact" class="btn-ghost">Get in Touch</a>
+      </div>
+    </div>
+    <div>
+      <div class="hero-panel">
+        <div class="panel-label">
+          <span>// application_stats.json</span>
+          <span class="live">● OPEN TO HIRE</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-cell">
+            <div class="stat-num blue">2+</div>
+            <div class="stat-label">Years GenAI<br>Production</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num gold">3</div>
+            <div class="stat-label">LLM Providers<br>Integrated</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num green">40%</div>
+            <div class="stat-label">Overhead Cut<br>via AI Tools</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-num blue">3</div>
+            <div class="stat-label">Selective Global<br>Programmes</div>
+          </div>
+        </div>
+        <div class="badge-row">
+          <span class="badge gold">McKinsey Forward 2025</span>
+          <span class="badge blue">Oxford OxML 2025</span>
+          <span class="badge green">HPAIR Harvard 2025</span>
+          <span class="badge blue">Graph RAG Builder</span>
+          <span class="badge blue">AWS Certified</span>
+          <span class="badge gold">MIT Startup Alumni</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY VISA PITCH -->
+<section id="visa-pitch">
+  <div class="sec-header">
+    <span class="sec-num">01</span>
+    <h2 class="sec-title">Why <span class="gold">Visa VCA</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="pitch-grid">
+    <div>
+      <p class="pitch-statement">
+        VCA's GenAI transformation mandate is the work I want to do: <strong>not using AI tools, but building the AI tools that make world-class consulting delivery fundamentally better.</strong> The combination of Visa's transaction-scale data, VCA's consulting depth, and the explicit brief to prototype fast, get feedback, and iterate is the environment I'm built for.
+      </p>
+      <p class="pitch-statement">
+        What draws me to Visa beyond the role is the organisation's <em>outcome-first technology philosophy</em>. Visa doesn't build AI for the demo — it builds it for the transaction, the client result. That matches exactly how I think: the measure of success is whether a consultant is measurably faster and better, not whether the model produces impressive output in isolation.
+      </p>
+      <p class="pitch-statement">
+        Visa's UAE and GCC operations represent a specific opportunity I'm exceptionally positioned for. I've lived, worked, and delivered enterprise software in the UAE and Saudi Arabia simultaneously — I bring <strong>genuine regional fluency</strong>, deep understanding of government and enterprise client expectations in this market, and a demonstrated ability to ship in this environment at pace. That's a differentiator that's hard to replicate from outside the region.
+      </p>
+      <p class="pitch-statement" style="margin-bottom:0">
+        The fintech and payments dimension genuinely excites me. Problems like fraud pattern analysis, CX optimisation, and cross-border transaction intelligence are exactly the complex, data-dense, high-consequence domains where <em>carefully implemented GenAI</em> has real, measurable leverage.
+      </p>
+    </div>
+    <div>
+      <table class="req-table">
+        <thead>
+          <tr>
+            <td class="req-label" style="color:var(--dim);font-size:9px;padding-bottom:12px">REQUIREMENT</td>
+            <td class="req-val" style="color:var(--dim);font-size:9px;padding-bottom:12px">MY ANSWER</td>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>2+ yrs, BS CS/Eng</td>
+            <td class="req-val"><strong>B.Tech CSE, IIIT Kottayam (2025)</strong>. 2+ years continuous production AI/engineering delivery.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>GenAI builder — code</td>
+            <td class="req-val"><strong>Graph RAG pipelines</strong> (Maura), LLM agents (Reach Group), RAG systems with vector search — production shipped code, not demos.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>Solid Python</td>
+            <td class="req-val">Primary language across all roles. ML model implementation, backend APIs, data pipelines. <strong>2+ years production Python.</strong></td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>LLM APIs / RAG / agents</td>
+            <td class="req-val"><strong>Claude, GPT-4, Gemini</strong> API integration. Graph RAG architecture. LangChain/LangGraph. Vector DBs (FAISS, pgvector). Prompt chaining + tool use.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>Learn fast, self-directed</td>
+            <td class="req-val">Cross-timezone MIT startup delivery. UAE govt client production AI tools built independently. Comfortable with weekly-shifting priorities.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>Explain tech to non-tech</td>
+            <td class="req-val">UAE + Saudi govt stakeholder delivery. Consultant AI tool adoption demos at Reach Group. Written technical guides adopted team-wide.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>Cloud (AWS/GCP/Azure)</td>
+            <td class="req-val"><strong>AWS CCP certified</strong> (Feb 2024). <strong>Azure AZ-900.</strong> Firebase (Google) in multiple production apps. CI/CD familiarity.</td>
+          </tr>
+          <tr>
+            <td class="req-label"><span class="check">✓</span>Fintech interest</td>
+            <td class="req-val">UAE + Saudi financial and government client delivery. Genuine passion for payments AI — the consequence and data density are exactly where GenAI has real leverage.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="sec-header">
+    <span class="sec-num">02</span>
+    <h2 class="sec-title">Work <span class="accent">Experience</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-timeline">
+      <div class="exp-item-nav active" onclick="showExp(0)">
+        <div class="exp-co">Reach Group</div>
+        <div class="exp-dates">May 2025 – Present</div>
+      </div>
+      <div class="exp-item-nav" onclick="showExp(1)">
+        <div class="exp-co">Emdad HR</div>
+        <div class="exp-dates">Oct 2024 – Present</div>
+      </div>
+      <div class="exp-item-nav" onclick="showExp(2)">
+        <div class="exp-co">Maura · MIT Startup</div>
+        <div class="exp-dates">Jun 2024 – Apr 2025</div>
+      </div>
+      <div class="exp-item-nav" onclick="showExp(3)">
+        <div class="exp-co">Chamberly · Linumiz</div>
+        <div class="exp-dates">Jan 2023 – Jun 2024</div>
+      </div>
+    </div>
+    <div class="exp-panels">
+      <div class="exp-panel active" id="exp-0">
+        <div class="exp-role">GenAI &amp; Data Engineer</div>
+        <div class="exp-meta">Reach Group · Dubai, UAE · May 2025 – Present</div>
+        <ul class="exp-bullets">
+          <li><strong>LLM agent &amp; workflow development:</strong> Built automated AI workflows integrating LLM APIs (Claude, GPT-4) into client-facing analytics dashboards for UAE and Saudi Arabia enterprise clients; designed prompt-chaining pipelines to automate consulting-style reporting tasks.</li>
+          <li><strong>RAG pipeline construction:</strong> Developed Retrieval-Augmented Generation systems connecting vector search (FAISS, pgvector) to internal knowledge bases — enabling consultants to surface relevant data via natural language queries.</li>
+          <li><strong>GenAI prototyping &amp; iteration:</strong> Rapidly prototyped new GenAI use cases based on stakeholder feedback; achieved a <strong>40% reduction in reporting overhead</strong> for a UAE government client through AI-assisted data flow redesign.</li>
+          <li><strong>Cloud &amp; backend integration:</strong> AWS and Azure integrations; REST API design and backend data flows serving UAE and Saudi government stakeholders.</li>
+        </ul>
+        <div class="exp-tag-row">
+          <span class="exp-tag">Python</span><span class="exp-tag">LLM APIs</span><span class="exp-tag">RAG</span><span class="exp-tag">FAISS</span><span class="exp-tag">AWS</span><span class="exp-tag">Azure</span><span class="exp-tag">REST APIs</span>
+        </div>
+      </div>
+      <div class="exp-panel" id="exp-1">
+        <div class="exp-role">Applied AI Developer</div>
+        <div class="exp-meta">Emdad Human Resources Company · Riyadh, KSA · Oct 2024 – Present</div>
+        <ul class="exp-bullets">
+          <li><strong>AI tool development for consultants:</strong> Built GenAI tools supporting HR and operations consultants — including LLM-powered document processing and structured data extraction workflows for Saudi government entities.</li>
+          <li><strong>Agent framework exploration:</strong> Evaluated and applied agentic frameworks to automate multi-step consulting delivery tasks; authored technical documentation and runbooks establishing repeatable AI deployment patterns.</li>
+          <li><strong>Production delivery:</strong> Cross-functional collaboration with enterprise data architecture teams; structured technical SOPs and deployment documentation adopted team-wide.</li>
+        </ul>
+        <div class="exp-tag-row">
+          <span class="exp-tag">Python</span><span class="exp-tag">LLM Integration</span><span class="exp-tag">Agent Frameworks</span><span class="exp-tag">Automation</span><span class="exp-tag">Documentation</span>
+        </div>
+      </div>
+      <div class="exp-panel" id="exp-2">
+        <div class="mit-badge">★ MIT-Founded US Startup · Cross-Timezone Delivery</div>
+        <div class="exp-role">Software Developer — Applied AI &amp; ML</div>
+        <div class="exp-meta">Maura (MIT-Founded Startup) · UAE / Sweden / USA · Jun 2024 – Apr 2025</div>
+        <ul class="exp-bullets">
+          <li><strong>Graph RAG pipeline development:</strong> Core contributor to Graph Retrieval-Augmented Generation (Graph RAG) research and implementation — built knowledge graph-backed LLM pipelines enabling contextual AI responses grounded in structured enterprise data.</li>
+          <li><strong>LLM integration &amp; agent development:</strong> Integrated multiple LLM providers via APIs into production features; implemented prompt engineering strategies, tool-use patterns, and evaluation frameworks across UAE, Sweden, and USA time zones.</li>
+          <li><strong>GenAI research &amp; prototyping:</strong> Applied research on RAG variants, agent orchestration, and model evaluation; translated findings into shipped product features within a rigorous MIT engineering culture.</li>
+          <li><strong>Production AI infrastructure:</strong> Owned end-to-end backend data infrastructure for AI features — data pipelines, vector store integrations, and cloud deployments — from first principles.</li>
+        </ul>
+        <div class="exp-tag-row">
+          <span class="exp-tag">Graph RAG</span><span class="exp-tag">LLM APIs</span><span class="exp-tag">Python</span><span class="exp-tag">TensorFlow</span><span class="exp-tag">Vector DBs</span><span class="exp-tag">Agent Frameworks</span><span class="exp-tag">Firebase</span>
+        </div>
+      </div>
+      <div class="exp-panel" id="exp-3">
+        <div class="exp-role">iOS / Android Developer — ML Integration</div>
+        <div class="exp-meta">Chamberly · Variant Labs · Linumiz · UAE · Jan 2023 – Jun 2024</div>
+        <ul class="exp-bullets">
+          <li><strong>ML model deployment (mobile):</strong> Implemented pose-net body measurement ML model (ARKit, Firebase ML) and a custom multi-parameter computer vision model — hands-on ML pipeline from training to production mobile deployment.</li>
+          <li><strong>NLP/NLU integration:</strong> Built an Alexa NLP skill at Linumiz; defined JSON schemas for NLU device communication — practical language model integration and structured data contract design.</li>
+          <li><strong>Cross-platform delivery:</strong> iOS (Swift/SwiftUI/ARKit) and Android (Kotlin/BLE) development across three companies; led iOS development team at Variant Labs.</li>
+        </ul>
+        <div class="exp-tag-row">
+          <span class="exp-tag">Swift</span><span class="exp-tag">Kotlin</span><span class="exp-tag">TensorFlow</span><span class="exp-tag">NLP/NLU</span><span class="exp-tag">Firebase ML</span><span class="exp-tag">ARKit</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-header">
+    <span class="sec-num">03</span>
+    <h2 class="sec-title">Skills &amp; <span class="accent">Stack</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-block">
+      <div class="skill-cat">Languages</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">Python</span>
+        <span class="skill-tag highlight">JavaScript / TypeScript</span>
+        <span class="skill-tag">SQL</span><span class="skill-tag">Swift</span><span class="skill-tag">Kotlin</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-cat">GenAI &amp; LLM</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">LLM APIs (Claude, GPT, Gemini)</span>
+        <span class="skill-tag highlight">RAG &amp; Graph RAG</span>
+        <span class="skill-tag highlight">Prompt Engineering</span>
+        <span class="skill-tag highlight">LangChain / LangGraph</span>
+        <span class="skill-tag">Vector DBs (FAISS, pgvector)</span>
+        <span class="skill-tag">Agent Frameworks</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-cat">ML &amp; Data</div>
+      <div class="skill-tags">
+        <span class="skill-tag">scikit-learn</span><span class="skill-tag">TensorFlow</span>
+        <span class="skill-tag">pandas / NumPy</span>
+        <span class="skill-tag">Computer Vision</span>
+        <span class="skill-tag">NLP / NLU</span>
+        <span class="skill-tag">ETL Pipelines</span>
+      </div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-cat">Cloud &amp; Infra</div>
+      <div class="skill-tags">
+        <span class="skill-tag highlight">AWS (CCP Certified)</span>
+        <span class="skill-tag highlight">Azure (AZ-900)</span>
+        <span class="skill-tag">Google Cloud / Firebase</span>
+        <span class="skill-tag">REST API Design</span>
+        <span class="skill-tag">Git / CI/CD Basics</span>
+        <span class="skill-tag">Linux</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-header">
+    <span class="sec-num">04</span>
+    <h2 class="sec-title">Selected <span class="accent">Projects</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="projects-grid">
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(247,182,0,0.1),transparent 70%)"></div>
+      <div class="proj-visa-tag">▸ DIRECTLY RELEVANT</div>
+      <div class="proj-num">01 / Graph RAG</div>
+      <div class="proj-name">Graph RAG<br>Pipeline Research</div>
+      <p class="proj-desc">Core contributor to knowledge graph-backed Retrieval-Augmented Generation at Maura — built graph traversal strategies for contextual LLM grounding in enterprise data. Production-deployed.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">Python · Graph DB · LLM APIs · RAG</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(247,182,0,0.1),transparent 70%)"></div>
+      <div class="proj-visa-tag">▸ DIRECTLY RELEVANT</div>
+      <div class="proj-num">02 / LLM Agent</div>
+      <div class="proj-name">LLM-Powered<br>Analytics Agent</div>
+      <p class="proj-desc">Built a production LLM agent integrating Claude API with internal data pipelines to automate structured report generation for enterprise clients — reduced manual consultant effort ~60%.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">Python · Claude API · LangChain · REST</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(26,93,230,0.1),transparent 70%)"></div>
+      <div class="proj-num">03 / AI Systems</div>
+      <div class="proj-name">Face Recognition<br>Attendance System</div>
+      <p class="proj-desc">Live face recognition with ML-powered attendance marking and real-time Firebase cloud updates. End-to-end supervised ML pipeline from data ingestion to deployment.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">Python · Firebase · cvzone · CV</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(26,93,230,0.1),transparent 70%)"></div>
+      <div class="proj-num">04 / Computer Vision</div>
+      <div class="proj-name">Fruit Detection<br>Quality Model</div>
+      <p class="proj-desc">Custom ML model detecting multi-parameter fruit attributes (blemishes, texture, grade, shape, location) — full lifecycle from data labelling to production mobile deployment.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">Python · Custom ML · TensorFlow · Mobile</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(61,214,140,0.08),transparent 70%)"></div>
+      <div class="proj-num">05 / NLP / IoT</div>
+      <div class="proj-name">Alexa NLP Skill<br>&amp; BLE App</div>
+      <p class="proj-desc">Voice-to-text Alexa skill with NLU functionality; Android BLE app for peripheral device communication with custom JSON schemas for structured NLU device contracts.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">Alexa SDK · Kotlin · BLE · JSON</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+    <div class="proj-card">
+      <div class="proj-glow" style="background:radial-gradient(circle at center,rgba(61,214,140,0.08),transparent 70%)"></div>
+      <div class="proj-num">06 / Full-Stack</div>
+      <div class="proj-name">Interactive<br>Chat Web App</div>
+      <p class="proj-desc">Real-time chat platform with React.js frontend, MongoDB backend, full user profiles — full-stack data-flow awareness directly applicable to GenAI tool delivery.</p>
+      <div class="proj-footer">
+        <span class="proj-tech">React · MongoDB · Node.js</span>
+        <span class="proj-arrow">↗</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROGRAMMES -->
+<section id="achievements">
+  <div class="sec-header">
+    <span class="sec-num">05</span>
+    <h2 class="sec-title">Programmes &amp; <span class="accent">Education</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="ach-grid">
+    <div class="ach-card gold">
+      <div class="ach-org">McKinsey &amp; Company</div>
+      <div class="ach-name">Forward Programme 2025</div>
+      <div class="ach-desc">Selective global programme for high-potential early-career professionals. Structured problem-solving, communication, and leadership frameworks — directly applicable to consultant-facing AI delivery.</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-org">Oxford University</div>
+      <div class="ach-name">OxML Summer School 2025 — Generative AI &amp; LLMs</div>
+      <div class="ach-desc">Structured in-depth grounding in LLM fundamentals, RAG architectures, and generative AI systems delivered by Oxford faculty. Directly relevant to VCA's GenAI use case development.</div>
+    </div>
+    <div class="ach-card green">
+      <div class="ach-org">Harvard University</div>
+      <div class="ach-name">HPAIR Delegate 2025</div>
+      <div class="ach-desc">Harvard Project for Asian and International Relations — selected from worldwide applicants on analytical capability and growth mindset. Global professional network across 40+ countries.</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-org">IIIT Kottayam</div>
+      <div class="ach-name">B.Tech Computer Science &amp; Engineering · 2021–2025</div>
+      <div class="ach-desc">Core: Data Structures &amp; Algorithms · Machine Learning · Artificial Intelligence · Database Systems · Computer Networks · Operating Systems · Systems Design</div>
+    </div>
+    <div class="ach-card">
+      <div class="ach-org">NIT Trichy</div>
+      <div class="ach-name">Research — Computer Vision &amp; Image Processing</div>
+      <div class="ach-desc">Research under Dr. M. Sridevi at the National Institute of Technology on CV and image processing — foundational grounding in production ML model development.</div>
+    </div>
+    <div class="ach-card gold">
+      <div class="ach-org">MIT Startup</div>
+      <div class="ach-name">Maura — US Engineering Culture Alumni</div>
+      <div class="ach-desc">Delivered production GenAI features inside a first-principles US engineering culture operating across UAE, Sweden, and USA. Ownership mentality, accountability at pace, cross-timezone execution.</div>
+    </div>
+  </div>
+  <div class="cert-strip">
+    <div class="cert-pill"><div class="cert-dot"></div>AWS Cloud Practitioner · Feb 2024</div>
+    <div class="cert-pill"><div class="cert-dot"></div>Azure AZ-900 Fundamentals</div>
+    <div class="cert-pill"><div class="cert-dot"></div>Google IT Support Professional</div>
+    <div class="cert-pill"><div class="cert-dot"></div>Meta Android Developer</div>
+    <div class="cert-pill"><div class="cert-dot"></div>AWS Solutions Architect (In Progress)</div>
+  </div>
+</section>
+
+<!-- WHY VISA CARDS -->
+<section id="why-visa">
+  <div class="sec-header">
+    <span class="sec-num">06</span>
+    <h2 class="sec-title">What Excites Me About <span class="gold">This Role</span></h2>
+    <div class="sec-line"></div>
+  </div>
+  <div class="why-grid">
+    <div class="why-card">
+      <div class="why-num">01 / MANDATE</div>
+      <div class="why-title">The 0-to-1 GenAI Build Brief</div>
+      <p class="why-body">Building tools that don't exist yet — with consulting firm resources and client access — is the environment I perform best in. At Maura I owned production AI infrastructure from nothing inside a US startup. <strong>VCA's GenAI transformation is that same work at Visa scale.</strong></p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">02 / CONTEXT</div>
+      <div class="why-title">Consulting Workflow Depth</div>
+      <p class="why-body">This role requires understanding a consultant's actual workflow well enough to build AI that genuinely accelerates it — not demos that impress once. <strong>That intersection of engineering craft and domain understanding is what I find most interesting about applied GenAI.</strong></p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">03 / CULTURE</div>
+      <div class="why-title">Outcome-First, Rigorous Standards</div>
+      <p class="why-body">Working at a MIT-founded US startup taught me: rigorous first-principles reasoning, ownership of outcomes not just effort, and accountability at pace. <strong>That standard is visible in how Visa's technology teams operate, and it's the bar I hold myself to.</strong></p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">04 / REGION</div>
+      <div class="why-title">GCC-Native Delivery Experience</div>
+      <p class="why-body">I've delivered enterprise AI solutions for UAE and Saudi Arabia government clients, understand the decision-making culture, and speak the client context fluently. <strong>For a team driving AI adoption across GCC financial clients, that regional depth is immediate value.</strong></p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">05 / DOMAIN</div>
+      <div class="why-title">Payments &amp; Fintech AI</div>
+      <p class="why-body">Fraud pattern intelligence, CX optimisation, cross-border transaction analytics — these are complex, data-dense, high-consequence domains where <strong>carefully implemented GenAI has real, measurable leverage.</strong> I want to build that inside the world's leading payments network.</p>
+    </div>
+    <div class="why-card">
+      <div class="why-num">06 / GROWTH</div>
+      <div class="why-title">Oxford OxML + McKinsey + Visa</div>
+      <p class="why-body">I chose Oxford OxML and McKinsey Forward over easier alternatives because I pursue environments with the highest standards. <strong>Visa VCA is the same choice: the most consequential place to do this work, at the right scale, right now.</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-big">Let's Build</div>
+  <div class="contact-info">
+    <div class="contact-item">
+      <div class="contact-label">Email</div>
+      <div class="contact-val">georgevjr03@gmail.com</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Phone</div>
+      <div class="contact-val">+971 50 938 2514</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Location</div>
+      <div class="contact-val">Dubai, UAE</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Availability</div>
+      <div class="contact-val" style="color:var(--green)">Immediate Start</div>
+    </div>
+    <div class="contact-item">
+      <div class="contact-label">Visa Status</div>
+      <div class="contact-val" style="color:var(--visa-gold)">UAE Residency Visa ✓</div>
+    </div>
+  </div>
+  <a href="mailto:georgevjr03@gmail.com" class="btn-primary">Send Message</a>
+</section>
+
+<!-- TICKER -->
+<div id="ticker">
+  <div class="ticker-inner" id="ticker-content"></div>
+</div>
+
+<script>
+// CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=(mx-4)+'px';cursor.style.top=(my-4)+'px';});
+function animRing(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.left=(rx-15)+'px';ring.style.top=(ry-15)+'px';requestAnimationFrame(animRing);}
+animRing();
+document.querySelectorAll('a,button,[onclick]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.transform='scale(1.7)';ring.style.borderColor='rgba(247,182,0,0.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.transform='scale(1)';ring.style.borderColor='rgba(247,182,0,0.45)';});
+});
+
+// CANVAS
+const canvas=document.getElementById('grid-canvas');
+const ctx=canvas.getContext('2d');
+function resize(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resize();window.addEventListener('resize',resize);
+const dots=[];
+for(let i=0;i<70;i++) dots.push({x:Math.random()*window.innerWidth,y:Math.random()*window.innerHeight,vx:(Math.random()-.5)*0.25,vy:(Math.random()-.5)*0.25});
+function drawGrid(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const gs=65;
+  ctx.strokeStyle='rgba(26,93,230,0.04)';ctx.lineWidth=0.5;
+  for(let x=0;x<canvas.width;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,canvas.height);ctx.stroke();}
+  for(let y=0;y<canvas.height;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(canvas.width,y);ctx.stroke();}
+  dots.forEach(d=>{
+    d.x+=d.vx;d.y+=d.vy;
+    if(d.x<0||d.x>canvas.width)d.vx*=-1;
+    if(d.y<0||d.y>canvas.height)d.vy*=-1;
+    ctx.beginPath();ctx.arc(d.x,d.y,1.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(77,139,255,0.35)';ctx.fill();
+  });
+  dots.forEach((a,i)=>dots.slice(i+1).forEach(b=>{
+    const dist=Math.hypot(a.x-b.x,a.y-b.y);
+    if(dist<110){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(26,93,230,${0.07*(1-dist/110)})`;ctx.stroke();}
+  }));
+  requestAnimationFrame(drawGrid);
+}
+drawGrid();
+
+// EXP TABS
+function showExp(idx){
+  document.querySelectorAll('.exp-panel').forEach((p,i)=>p.classList.toggle('active',i===idx));
+  document.querySelectorAll('.exp-item-nav').forEach((n,i)=>n.classList.toggle('active',i===idx));
+}
+
+// TICKER
+const items=[
+  ['Graph RAG Builder','gold'],['Python · LLM APIs','accent'],['AWS CCP Certified','accent'],
+  ['McKinsey Forward 2025','gold'],['LangChain · LangGraph','accent'],['Oxford OxML 2025','accent'],
+  ['Azure AZ-900','accent'],['HPAIR Harvard 2025','gold'],['Vector DBs · RAG','green'],
+  ['Dubai UAE · GCC Native','accent'],['MIT Startup Alumni','gold'],['Claude · GPT · Gemini','accent'],
+  ['Visa VCA Applicant','gold'],['Immediate Start','green'],['Agent Frameworks','accent'],
+  ['40% Overhead Reduction','green'],
+];
+const base=items.map(([t,c])=>`<span class="ticker-item"><span class="t-${c}">${t}</span></span>`).join('');
+const tc=document.getElementById('ticker-content');
+tc.innerHTML=base+base;
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity=1;e.target.style.transform='translateY(0)';}}),{threshold:0.08});
+document.querySelectorAll('.proj-card,.ach-card,.skill-block,.why-card').forEach(el=>{
+  el.style.opacity=0;el.style.transform='translateY(16px)';el.style.transition='opacity 0.55s ease, transform 0.55s ease';obs.observe(el);
+});
+</script>
+</body>
+</html>
